@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>SAT O‘quvlik PRO — Digital SAT Tayyorgarlik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Yuqori Navigatsiya Paneli -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-2 sm:gap-3">
+        <!-- Brend Logotipi -->
+        <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer shrink-0" onclick="switchTab('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-blue-700 to-indigo-600 flex items-center justify-center text-white font-extrabold text-base shadow-md shadow-blue-500/20 border border-amber-400/30">
+            SAT
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-extrabold text-sm sm:text-lg leading-tight tracking-tight text-slate-900 dark:text-white">
+                SAT O‘quvlik
+              </h1>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-400/20 text-amber-700 dark:text-amber-300 border border-amber-400/40">
+                PRO
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Digital SAT Platformasi
+            </p>
+          </div>
+        </div>
+
+        <!-- Kompyuter Uchun Navigatsiya Menyusi -->
+        <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+          <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            Bosh sahifa
+          </button>
+          <button onclick="switchTab('practice')" data-nav="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            Amaliy Testlar
+          </button>
+          <button onclick="switchTab('vocab')" data-nav="vocab" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            Lug‘at va Qoidalar
+          </button>
+          <button onclick="switchTab('planner')" data-nav="planner" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">
+            Tayyorgarlik Rejasi
+          </button>
+        </nav>
+
+        <!-- O‘ng Tomon: Obuna Holati + Asboblar -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Obuna Status Badge & Unlock CTA -->
+          <div id="subStatusHeaderArea" class="flex items-center gap-1.5">
+            <!-- JS orqali yangilanadi -->
+          </div>
+
+          <button onclick="toggleFormulaModal()" class="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 transition flex items-center gap-1.5" title="SAT Math Formula Varaqasi va Kalkulyator">
+            <span class="font-mono font-bold text-blue-600 dark:text-blue-400">∑</span>
+            <span class="hidden xl:inline">Formulalar</span>
+          </button>
+
+          <button onclick="toggleDarkMode()" id="themeBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Mavzuni almashtirish">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Planshet / Mobil Yuqori Sub-Navigatsiya -->
+      <div class="flex lg:hidden items-center gap-1 pb-2.5 overflow-x-auto">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Bosh sahifa
+        </button>
+        <button onclick="switchTab('practice')" data-nav="practice" class="nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Testlar
+        </button>
+        <button onclick="switchTab('vocab')" data-nav="vocab" class="nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Lug‘at & Qoidalar
+        </button>
+        <button onclick="switchTab('planner')" data-nav="planner" class="nav-btn flex-1 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">
+          Reja
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Xabarnoma (Toast) -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-sm font-medium">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg">Saqlandi</span>
+    </div>
+  </div>
+
+  <!-- Asosiy Kontent -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== 1-BO‘LIM: BOSH SAHIFA (DASHBOARD) ==================== -->
+    <section id="tab-dashboard" class="tab-section space-y-8">
+      <!-- Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-950 text-white p-6 sm:p-10 shadow-xl border border-slate-800">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase">
+              Digital SAT (400 – 1600 Ballik Tizim)
+            </span>
+            <span id="heroProTag" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              ★ Freemium Demo Rejimi
+            </span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Xalqaro universitetlar sari tizimli va aniq tayyorgarlik
+          </h2>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+            <strong>SAT O‘quvlik PRO</strong> — Digital SAT imtihoniga tayyorgarlik platformasi. Real savollar, o‘zbek tilida batafsil tahlil, akademik lug‘at fleşkartalari hamda adaptiv ball hisoblagich bilan yuqori natijaga erishing.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('practice')" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition shadow-md">
+              Amaliy testni boshlash →
+            </button>
+            <button onclick="openProModal('Umumiy PRO obuna')" id="heroUnlockBtn" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-sm transition shadow-md flex items-center gap-2">
+              <span>👑</span>
+              <span>PRO obunani ochish</span>
+            </button>
+          </div>
+        </div>
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-blue-500/15 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-12 -bottom-20 w-72 h-72 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
+      </div>
+
+      <!-- Digital SAT Imtihon Tuzilmasi -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            Digital SAT Imtihon Tuzilmasi (Adaptiv Format)
+          </h3>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Umumiy vaqt: 2 soat 14 daqiqa (134 daqiqa) • Jami: 98 ta savol
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Reading & Writing -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-bold">
+                1-Bo‘lim • 200–800 ball
+              </span>
+              <span class="text-xs font-mono font-semibold text-slate-500">64 daqiqa</span>
+            </div>
+            <h4 class="text-lg font-bold mb-1">Reading & Writing</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              2 ta adaptiv modul • Jami 54 ta savol (har bir modulda 27 ta savol, 32 daqiqadan)
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <li class="flex justify-between"><span>• Information & Ideas</span><span class="font-semibold">~26% (12–14)</span></li>
+              <li class="flex justify-between"><span>• Craft & Structure</span><span class="font-semibold">~28% (13–15)</span></li>
+              <li class="flex justify-between"><span>• Expression of Ideas</span><span class="font-semibold">~20% (8–12)</span></li>
+              <li class="flex justify-between"><span>• Standard English Conventions</span><span class="font-semibold">~26% (11–15)</span></li>
+            </ul>
+          </div>
+
+          <!-- Math -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+                2-Bo‘lim • 200–800 ball
+              </span>
+              <span class="text-xs font-mono font-semibold text-slate-500">70 daqiqa</span>
+            </div>
+            <h4 class="text-lg font-bold mb-1">Math (Matematika)</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              2 ta adaptiv modul • Jami 44 ta savol (har bir modulda 22 ta savol, 35 daqiqadan)
+            </p>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <li class="flex justify-between"><span>• Algebra</span><span class="font-semibold">~35% (13–15)</span></li>
+              <li class="flex justify-between"><span>• Advanced Math</span><span class="font-semibold">~35% (13–15)</span></li>
+              <li class="flex justify-between"><span>• Problem-Solving & Data</span><span class="font-semibold">~15% (5–7)</span></li>
+              <li class="flex justify-between"><span>• Geometry & Trigonometry</span><span class="font-semibold">~15% (5–7)</span></li>
+            </ul>
+          </div>
+
+          <!-- Foydalanuvchi Statistikasi -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="px-3 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-xs font-bold">
+                  Sizning Ko‘rsatkichingiz
+                </span>
+                <span id="dashTargetBadge" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  Maqsad: 1450+
+                </span>
+              </div>
+              <h4 class="text-lg font-bold mb-1">Umumiy Tayyorgarlik Holati</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Bajarilgan savollar va o‘zlashtirilgan akademik so‘zlar statistikasi
+              </p>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Test aniqligi (Accuracy)</span>
+                    <span id="dashAccuracy">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="dashAccuracyBar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>O‘rganilgan SAT so‘zlar</span>
+                    <span id="dashVocabCount">0 / 16</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="dashVocabBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>Oxirgi saqlangan sinov bali</span>
+                    <span id="dashLastMockScore" class="font-mono text-indigo-600 dark:text-indigo-400">Hali yo‘q</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="switchTab('planner')" class="mt-5 w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+              Batafsil statistika va reja
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interaktiv Digital SAT Ball Hisoblagichi -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold">Digital SAT Ball Hisoblagichi (400 – 1600)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Har bir modulda to‘g‘ri topilgan savollar sonini belgilang — tizim 2-modul qiyinlik darajasini (Adaptive Routing) hisobga oladi.
+            </p>
+          </div>
+          <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+            2-modul adaptiv darajasi faol
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <!-- Reading & Writing Sliders -->
+          <div class="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-blue-700 dark:text-blue-400">Reading & Writing</span>
+              <span id="rwScoreOut" class="font-mono font-extrabold text-lg text-slate-900 dark:text-white">620</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span>1-modul to‘g‘ri javoblar (max 27)</span>
+                <span class="font-mono font-bold"><span id="rwM1Val">20</span> / 27</span>
+              </div>
+              <input type="range" id="rwM1" min="0" max="27" value="20" oninput="updateScoreEstimator()" class="w-full accent-blue-600 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span>2-modul to‘g‘ri javoblar (max 27)</span>
+                <span class="font-mono font-bold"><span id="rwM2Val">19</span> / 27</span>
+              </div>
+              <input type="range" id="rwM2" min="0" max="27" value="19" oninput="updateScoreEstimator()" class="w-full accent-blue-600 cursor-pointer" />
+            </div>
+            <p id="rwRoutingNote" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              1-modul natijasi yuqori: 2-modulda murakkab (Hard) savollar ochiladi.
+            </p>
+          </div>
+
+          <!-- Math Sliders -->
+          <div class="space-y-4 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm text-emerald-700 dark:text-emerald-400">Math (Matematika)</span>
+              <span id="mathScoreOut" class="font-mono font-extrabold text-lg text-slate-900 dark:text-white">660</span>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span>1-modul to‘g‘ri javoblar (max 22)</span>
+                <span class="font-mono font-bold"><span id="mathM1Val">17</span> / 22</span>
+              </div>
+              <input type="range" id="mathM1" min="0" max="22" value="17" oninput="updateScoreEstimator()" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span>2-modul to‘g‘ri javoblar (max 22)</span>
+                <span class="font-mono font-bold"><span id="mathM2Val">16</span> / 22</span>
+              </div>
+              <input type="range" id="mathM2" min="0" max="22" value="16" oninput="updateScoreEstimator()" class="w-full accent-emerald-600 cursor-pointer" />
+            </div>
+            <p id="mathRoutingNote" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+              1-modul natijasi yuqori: 2-modulda murakkab (Hard) savollar ochiladi.
+            </p>
+          </div>
+
+          <!-- Umumiy Ball Natijasi -->
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white text-center space-y-3 shadow-lg">
+            <p class="text-xs uppercase tracking-wider text-indigo-300 font-semibold">Taxminiy Umumiy Ball</p>
+            <div id="totalSatScore" class="text-5xl font-extrabold font-mono tracking-tight text-white">
+              1280
+            </div>
+            <p id="scorePercentileText" class="text-xs text-indigo-200">
+              Taxminiy persentil: ~84% (Yaxshi akademik ko‘rsatkich)
+            </p>
+            <div class="pt-2 border-t border-white/15 flex justify-around text-xs">
+              <div>
+                <span class="text-slate-400 block">R&W</span>
+                <span id="summaryRw" class="font-bold font-mono text-blue-300">620</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Math</span>
+                <span id="summaryMath" class="font-bold font-mono text-emerald-300">660</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">Maksimal</span>
+                <span class="font-bold font-mono text-slate-200">1600</span>
+              </div>
+            </div>
+            <button onclick="saveEstimatedScoreToHistory()" class="mt-2 w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+              + Natijalar tarixiga saqlash
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2-BO‘LIM: AMALIY TESTLAR (PRACTICE TESTS) ==================== -->
+    <section id="tab-practice" class="tab-section hidden space-y-6">
+      <!-- Boshqaruv Paneli -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Bo‘limni Tanlash -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setQuizCategory('all')" data-qcat="all" class="qcat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Barcha savollar (12)
+          </button>
+          <button onclick="setQuizCategory('rw')" data-qcat="rw" class="qcat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Reading & Writing (6)
+          </button>
+          <button onclick="setQuizCategory('math')" data-qcat="math" class="qcat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition">
+            Math (6)
+          </button>
+        </div>
+
+        <!-- Rejim va Taymer -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+            <button onclick="setQuizMode('instant')" id="modeInstantBtn" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition">
+              O‘quv rejimi (Darhol tahlil)
+            </button>
+            <button onclick="setQuizMode('exam')" id="modeExamBtn" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 transition flex items-center gap-1">
+              <span>Imtihon rejimi</span>
+              <span id="examModeLockIcon" class="text-amber-500 font-bold">🔒</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold">
+            <span class="text-indigo-600 dark:text-indigo-400">⏱</span>
+            <span id="quizTimerDisplay">20:00</span>
+            <button onclick="toggleTimer()" id="timerToggleBtn" class="ml-1 text-xs px-2 py-0.5 rounded bg-indigo-600 text-white hover:bg-indigo-700 font-sans">
+              Pauza
+            </button>
+          </div>
+
+          <button onclick="resetQuizSession()" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Qayta boshlash
+          </button>
+        </div>
+      </div>
+
+      <!-- Savollar Xaritasi -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              Savollar xaritasi
+            </span>
+            <span id="demoQuizNotice" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              (Har bo‘limda 1–2 savollar BEPUL, 3–6 savollar 🔒 PRO)
+            </span>
+          </div>
+          <span id="quizProgressLabel" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            Javob berilgan: 0 / 12
+          </span>
+        </div>
+        <div id="questionPills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Asosiy Savol Kartasi -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Matn yoki Masala Sharti -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2">
+                <span id="qBadgeSection" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  Reading & Writing
+                </span>
+                <span id="qBadgeTopic" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  Craft & Structure
+                </span>
+              </div>
+              <span id="qBadgeDifficulty" class="text-xs font-semibold text-amber-600 dark:text-amber-400">
+                Daraja: O‘rta
+              </span>
+            </div>
+
+            <div id="qPassageBox" class="prose dark:prose-invert max-w-none text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/50 p-4 sm:p-5 rounded-2xl border border-slate-200/70 dark:border-slate-700/60">
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <button onclick="toggleMarkQuestion()" id="markFlagBtn" class="text-xs font-semibold text-slate-500 hover:text-amber-600 flex items-center gap-1.5 transition">
+              <span>🚩</span>
+              <span id="markFlagText">Keyinroq ko‘rish uchun belgilash</span>
+            </button>
+            <button onclick="toggleFormulaModal()" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              Formulalar / Kalkulyator
+            </button>
+          </div>
+        </div>
+
+        <!-- Savol, Variantlar va O‘zbek Tilidagi Tahlil -->
+        <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-6">
+          <div class="space-y-4">
+            <h3 id="qPromptText" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+            </h3>
+
+            <div id="qOptionsContainer" class="space-y-3"></div>
+
+            <!-- O‘zbek tilida tahlil oynasi -->
+            <div id="qExplanationBox" class="hidden mt-4 p-4 sm:p-5 rounded-2xl border text-sm leading-relaxed space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="qResultBanner" class="font-bold text-sm"></span>
+                <span class="text-[11px] uppercase tracking-wider font-semibold opacity-75">O‘zbek tilida tahlil</span>
+              </div>
+              <p id="qExplanationText" class="text-slate-700 dark:text-slate-200"></p>
+            </div>
+          </div>
+
+          <!-- Navigatsiya tugmalari -->
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <button onclick="prevQuestion()" id="prevQBtn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition">
+              ← Oldingi
+            </button>
+
+            <button onclick="finishExamMode()" id="submitExamBtn" class="hidden px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              Testni yakunlash va tahlilni ko‘rish
+            </button>
+
+            <button onclick="nextQuestion()" id="nextQBtn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+              Keyingi savol →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Imtihon Xulosasi -->
+      <div id="examSummaryCard" class="hidden bg-gradient-to-r from-indigo-600 to-blue-700 text-white rounded-3xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-xl font-extrabold">Imtihon yakunlandi!</h3>
+            <p id="examSummaryDetails" class="text-sm text-indigo-100 mt-1"></p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="resetQuizSession()" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition">
+              Yangi urinish
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3-BO‘LIM: LUG‘AT VA GRAMMATIKA ==================== -->
+    <section id="tab-vocab" class="tab-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">SAT Akademik Lug‘at va Grammatika Qoidalari</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Dastlabki 4 ta karta BEPUL • 5–16 kartalar va Grammatika qo‘llanmasi PRO obunachilar uchun
+          </p>
+        </div>
+        <div class="flex bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl text-xs sm:text-sm font-semibold">
+          <button onclick="setStudySubTab('flashcards')" id="subTabFlashBtn" class="px-4 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm transition">
+            Fleşkartalar (16 so‘z)
+          </button>
+          <button onclick="setStudySubTab('grammar')" id="subTabGramBtn" class="px-4 py-2 rounded-lg text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5">
+            <span>Grammatika Qoidalari</span>
+            <span id="grammarLockIcon" class="text-amber-500">🔒</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Fleşkartalar -->
+      <div id="vocab-flashcards-view" class="space-y-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="filterVocab('all')" data-vfilter="all" class="vfilter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">
+              Barchasi (16)
+            </button>
+            <button onclick="filterVocab('review')" data-vfilter="review" class="vfilter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Takrorlash kerak
+            </button>
+            <button onclick="filterVocab('known')" data-vfilter="known" class="vfilter-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Bilaman
+            </button>
+          </div>
+          <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+            O‘zlashtirildi: <span id="vocabKnownStat" class="text-emerald-600 dark:text-emerald-400 font-bold">0 / 16</span> ta so‘z
+          </div>
+        </div>
+
+        <div class="max-w-2xl mx-auto">
+          <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+            <div id="flashcardInner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+              <!-- Old tomoni -->
+              <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl p-8 border-2 border-indigo-100 dark:border-slate-800 shadow-lg flex flex-col items-center justify-center text-center">
+                <div class="flex items-center gap-2 mb-3">
+                  <span id="fcBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+                    adjective
+                  </span>
+                  <span id="fcAccessBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                    BEPUL
+                  </span>
+                </div>
+                <h3 id="fcWord" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-1">
+                  Ubiquitous
+                </h3>
+                <p id="fcPronunciation" class="font-mono text-xs text-slate-500 dark:text-slate-400 mb-3">
+                  /juːˈbɪk.wɪ.təs/
+                </p>
+                <p class="text-xs text-slate-400 mt-3">
+                  Tarjima va misolni ko‘rish uchun kartani bosing ↻
+                </p>
+              </div>
+
+              <!-- Orqa tomoni -->
+              <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-700 to-slate-900 text-white rounded-3xl p-7 sm:p-8 shadow-lg flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span id="fcWordBack" class="text-xl font-bold text-indigo-200">Ubiquitous</span>
+                    <span id="fcStatusTag" class="text-xs px-2.5 py-0.5 rounded-full bg-white/15">Yangi</span>
+                  </div>
+                  <p id="fcUzbek" class="text-xl sm:text-2xl font-extrabold text-white mb-2">
+                    Hamma joyda mavjud, keng tarqalgan
+                  </p>
+                  <p id="fcEngDef" class="text-xs sm:text-sm text-indigo-100">
+                    Present, appearing, or found everywhere.
+                  </p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs sm:text-sm italic text-indigo-50">
+                  “<span id="fcExample">Smartphones have become ubiquitous in modern classrooms.</span>”
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              ← Oldingi
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="markVocabStatus('review')" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-200 transition">
+                Takrorlash kerak
+              </button>
+              <button onclick="markVocabStatus('known')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition">
+                ✓ Bilaman
+              </button>
+            </div>
+
+            <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              Keyingi →
+            </button>
+          </div>
+          <p id="fcCounterText" class="text-center text-xs text-slate-500 mt-3">Karta: 1 / 16</p>
+        </div>
+      </div>
+
+      <!-- Grammatika Qoidalari -->
+      <div id="vocab-grammar-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold">
+              1-Qoida • Boundaries
+            </span>
+            <span class="font-mono text-xs text-slate-400">. ; : , + FANBOYS</span>
+          </div>
+          <h3 class="text-lg font-bold">Mustaqil gaplarni bog‘lash (Independent Clauses)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Ikkita to‘liq mustaqil gapni (Subject + Verb) faqat vergul (<strong>,</strong>) bilan bog‘lash <em>comma splice</em> xatosi hisoblanadi. Ularni quyidagilar bilan bog‘lash kerak:
+          </p>
+          <ul class="text-xs sm:text-sm space-y-1.5 text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
+            <li>• <strong>Nuqta (.)</strong> yoki <strong>Nuqtali vergul (;)</strong>: <em>The experiment failed; researchers revised the model.</em></li>
+            <li>• <strong>Vergul + FANBOYS</strong> (for, and, nor, but, or, yet, so): <em>..., but researchers revised...</em></li>
+            <li>• <strong>Ikki nuqta (:)</strong>: Birinchi qism to‘liq gap bo‘lib, ikkinchi qism uni izohlasa.</li>
+          </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+              2-Qoida • Form, Structure & Sense
+            </span>
+            <span class="font-mono text-xs text-slate-400">Singular vs Plural</span>
+          </div>
+          <h3 class="text-lg font-bold">Ega va Kesim mosligi (Subject-Verb Agreement)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            SAT testlarida ega va fe’l orasiga uzun izohlovchi iboralar (prepositional phrases) qo‘yib chalg‘itishadi. Ortiqcha iborani olib tashlab asosiy egani toping:
+          </p>
+          <div class="text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2">
+            <p class="text-rose-600 dark:text-rose-400">✗ <em>The collection of rare manuscripts <strong>were</strong> donated.</em></p>
+            <p class="text-emerald-600 dark:text-emerald-400">✓ <em>The <strong>collection</strong> [of rare manuscripts] <strong>was</strong> donated.</em></p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-xs font-bold">
+              3-Qoida • Modifiers
+            </span>
+            <span class="font-mono text-xs text-slate-400">Opening Phrase + Subject</span>
+          </div>
+          <h3 class="text-lg font-bold">Aniqlovchi iboralar (Dangling Modifiers)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Gap boshida vergul bilan ajratilgan sifatdoshli ibora kelsa, verguldan keyin darhol o‘sha harakatni bajargan <strong>asosiy ega</strong> kelishi shart:
+          </p>
+          <div class="text-xs sm:text-sm bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl space-y-2">
+            <p class="text-rose-600 dark:text-rose-400">✗ <em>Walking through the museum, the paintings amazed Sara.</em></p>
+            <p class="text-emerald-600 dark:text-emerald-400">✓ <em>Walking through the museum, <strong>Sara</strong> was amazed by the paintings.</em></p>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">
+              4-Qoida • Expression of Ideas
+            </span>
+            <span class="font-mono text-xs text-slate-400">Logical Transitions</span>
+          </div>
+          <h3 class="text-lg font-bold">Mantiqiy bog‘lovchi so‘zlar (Transitions)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Bog‘lovchi tanlashdan oldin oldingi va keyingi gap o‘rtasidagi mantiqiy munosabatni aniqlang:
+          </p>
+          <ul class="text-xs sm:text-sm space-y-1.5 text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
+            <li>• <strong>Qarama-qarshilik:</strong> <em>However, Nevertheless, Conversely, In contrast</em></li>
+            <li>• <strong>Natija / Xulosa:</strong> <em>Therefore, Consequently, Thus, As a result</em></li>
+            <li>• <strong>Qo‘shimcha fikr:</strong> <em>Moreover, Furthermore, Additionally, Indeed</em></li>
+            <li>• <strong>Misol keltirish:</strong> <em>For instance, Specifically, To illustrate</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4-BO‘LIM: TAYYORGARLIK REJASI VA STATISTIKA ==================== -->
+    <section id="tab-planner" class="tab-section hidden space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Maqsadli Ball va Statistika -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <h3 class="text-lg font-bold">Maqsadli Ball va Natijalar</h3>
+
+          <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/60 space-y-2">
+            <label for="targetScoreInput" class="block text-xs font-bold text-indigo-800 dark:text-indigo-300">
+              Maqsadli SAT ballingizni belgilang (400–1600):
+            </label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="targetScoreInput" min="400" max="1600" step="10" value="1450" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-slate-700 font-mono font-bold text-base focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button onclick="saveTargetScore()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
+                Saqlash
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-600 dark:text-slate-300">Jami yechilgan savollar</span>
+              <span id="statTotalAnswered" class="font-mono font-bold">0</span>
+            </div>
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-600 dark:text-slate-300">To‘g‘ri javoblar</span>
+              <span id="statCorrectAnswered" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0</span>
+            </div>
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-600 dark:text-slate-300">Reading & Writing aniqligi</span>
+              <span id="statRwAcc" class="font-mono font-bold text-blue-600 dark:text-blue-400">0%</span>
+            </div>
+            <div class="flex justify-between items-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+              <span class="text-slate-600 dark:text-slate-300">Math aniqligi</span>
+              <span id="statMathAcc" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+          </div>
+
+          <!-- Saqlangan sinov ballari tarixi -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Saqlangan ballar tarixi</span>
+            </div>
+            <div id="scoreHistoryList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+              <p class="text-slate-400 italic">Hali saqlangan ballar yo‘q</p>
+            </div>
+          </div>
+
+          <button onclick="resetAllProgress()" class="w-full py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+            Barcha statistikani nollash
+          </button>
+        </div>
+
+        <!-- Haftalik Tayyorgarlik Rejasi -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-bold">Haftalik Tayyorgarlik Rejasi (Checklist)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                Har kunlik mashg‘ulotlarni belgilab boring — barcha o‘zgarishlar avtomatik saqlanadi.
+              </p>
+            </div>
+            <span id="plannerCompletionBadge" class="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold">
+              0 / 7 bajarildi
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="newTaskInput" placeholder="Yangi kunlik vazifa qo‘shish (PRO funksiya)..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeypress="if(event.key==='Enter') addPlannerTask()" />
+            <button onclick="addPlannerTask()" id="addPlannerTaskBtn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center gap-1.5">
+              <span>+ Qo‘shish</span>
+              <span id="plannerAddLockIcon" class="text-amber-300 text-xs">🔒</span>
+            </button>
+          </div>
+
+          <div id="plannerTasksList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: PRO OBUNA VA AKTIVATSIYA KODI ==================== -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-8 space-y-6 my-auto">
+      <!-- Header -->
+      <div class="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-400/20 text-amber-700 dark:text-amber-300 text-xs font-extrabold border border-amber-400/40">
+              SAT O‘QUVLIK PRO
+            </span>
+            <span id="proTriggerReason" class="text-xs font-medium text-blue-600 dark:text-blue-400"></span>
+          </div>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5">
+            To‘liq imkoniyatlarni oching va 1450+ ballga tayyorlaning
+          </h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Barcha test savollari, imtihon simulyatori, 16 ta akademik lug‘at va grammatika qo‘llanmasi.
+          </p>
+        </div>
+        <button onclick="closeProModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <!-- 3 ta Tarif Kartochkalari -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Tarif 1 -->
+        <div onclick="selectPlan('1 Oylik PRO', '79 000 so‘m')" id="planCard1" class="plan-card cursor-pointer rounded-2xl p-5 border-2 border-slate-200 dark:border-slate-800 hover:border-blue-500 transition flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Boshlang‘ich</span>
+            <h4 class="text-lg font-extrabold mt-1">1 Oylik PRO</h4>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">79 000</span>
+              <span class="text-xs font-semibold text-slate-500">so‘m / oy</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <li>✓ Barcha Reading & Writing va Math testlari</li>
+              <li>✓ Har bir savol uchun o‘zbekcha tahlil</li>
+              <li>✓ Imtihon rejimi (Vaqt bilan sinov)</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs hover:bg-blue-600 hover:text-white transition">
+            Ushbu tarifni tanlash
+          </button>
+        </div>
+
+        <!-- Tarif 2 (Eng mashhur) -->
+        <div onclick="selectPlan('3 Oylik PRO', '189 000 so‘m')" id="planCard2" class="plan-card cursor-pointer relative rounded-2xl p-5 border-2 border-amber-500 bg-amber-50/30 dark:bg-amber-950/20 shadow-md transition flex flex-col justify-between space-y-4">
+          <span class="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[11px] font-extrabold shadow-sm">
+            ENG MASHHUR • -20%
+          </span>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Optimal tanlov</span>
+            <h4 class="text-lg font-extrabold mt-1">3 Oylik PRO</h4>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">189 000</span>
+              <span class="text-xs font-semibold text-slate-500">so‘m / 3 oy</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
+              <li>✓ Barcha testlar va imtihon simulyatori</li>
+              <li>✓ To‘liq SAT akademik lug‘at (3D kartalar)</li>
+              <li>✓ Grammatika qoidalari va formula bazasi</li>
+              <li>✓ Shaxsiy tayyorgarlik rejasi konstruktori</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+            Tanlangan tarif ✓
+          </button>
+        </div>
+
+        <!-- Tarif 3 -->
+        <div onclick="selectPlan('VIP Mentorlik', '349 000 so‘m')" id="planCard3" class="plan-card cursor-pointer rounded-2xl p-5 border-2 border-slate-200 dark:border-slate-800 hover:border-blue-500 transition flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Maksimal natija</span>
+            <h4 class="text-lg font-extrabold mt-1">VIP Mentorlik</h4>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="text-2xl font-extrabold font-mono text-slate-900 dark:text-white">349 000</span>
+              <span class="text-xs font-semibold text-slate-500">so‘m / 3 oy</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+              <li>✓ 3 Oylik PRO barcha imkoniyatlari</li>
+              <li>✓ Shaxsiy natija tahlili va tavsiyalar</li>
+              <li>✓ Individual 1450+ o‘quv strategiyasi</li>
+            </ul>
+          </div>
+          <button type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs hover:bg-blue-600 hover:text-white transition">
+            Ushbu tarifni tanlash
+          </button>
+        </div>
+      </div>
+
+      <!-- To‘lov va Aktivatsiya Qadamlari -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
+        <!-- Chap tomon: Telegram & Click/Payme/Uzum orqali to‘lov -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+            Click / Payme / Uzum orqali to‘lov qilish
+          </h4>
+          <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 leading-relaxed">
+            <li>1. Yuqoridan o‘zingizga mos tarifni tanlang (hozir: <strong id="selectedPlanSummary" class="text-blue-600 dark:text-blue-400">3 Oylik PRO — 189 000 so‘m</strong>).</li>
+            <li>2. Quyidagi Telegram tugmasi orqali qo‘llab-quvvatlash markaziga yozing va Click / Payme / Uzum karta raqamini oling.</li>
+            <li>3. To‘lov chekini yuborganingizdan so‘ng sizga darhol <strong>Aktivatsiya kodi</strong> taqdim etiladi.</li>
+          </ol>
+          <a id="telegramCheckoutLink" href="https://t.me/sat_oquvlik_support?text=Assalomu%20alaykum!%20SAT%20O%E2%80%98quvlik%20PRO%20(3%20Oylik%20PRO%20-%20189%20000%20so%E2%80%98m)%20obunasini%20faollashtirmoqchiman." target="_blank" rel="noopener noreferrer" class="mt-2 w-full py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>
+            <span>Telegram orqali to‘lov qilish (@sat_oquvlik_support)</span>
+          </a>
+        </div>
+
+        <!-- O‘ng tomon: Aktivatsiya kodini kiritish -->
+        <div class="p-5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 space-y-3">
+          <h4 class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+            Aktivatsiya kodini kiritish
+          </h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">
+            Admin tomonidan berilgan maxsus kodni kiriting va PRO rejimini darhol faollashtiring:
+          </p>
+          <div class="flex gap-2">
+            <input type="text" id="activationCodeInput" placeholder="Masalan: SATPRO2026" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono font-bold text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" onkeypress="if(event.key==='Enter') activateProCode()" />
+            <button onclick="activateProCode()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition shrink-0">
+              Faollashtirish
+            </button>
+          </div>
+          <div class="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-emerald-200/70 dark:border-slate-700 flex items-center justify-between text-[11px]">
+            <span class="text-slate-500 dark:text-slate-400">Sinov uchun promo-kod: <strong class="font-mono text-emerald-700 dark:text-emerald-400">SATPRO2026</strong></span>
+            <button type="button" onclick="fillDemoPromoCode()" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">
+              Kodni qo‘yish
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN / KODLAR RO‘YXATI (EGASI UCHUN) ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-base">Platforma Egasi Paneli (Test & Kodlar)</h3>
+        <button onclick="toggleAdminModal()" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+        O‘quvchilarga to‘lovdan so‘ng berish mumkin bo‘lgan faol aktivatsiya kodlari:
+      </p>
+      <div class="space-y-2 text-xs font-mono">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between items-center">
+          <span class="font-bold text-amber-600 dark:text-amber-400">PRO1MONTH</span>
+          <span class="font-sans text-slate-500">3 Oylik PRO (90 kun)</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 flex justify-between items-center">
+          <span class="font-bold text-emerald-600 dark:text-emerald-400">VIPACCESS</span>
+          <span class="font-sans text-slate-500">VIP Mentorlik (180 kun)</span>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">Joriy holat: <strong id="adminStatusLabel">BEPUL</strong></span>
+        <button onclick="lockBackToDemo()" class="px-3.5 py-2 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-xs font-bold hover:bg-rose-200 transition">
+          Bepul (Demo) rejimga qaytarish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SAT MATH FORMULA VARAQASI & KALKULYATOR ==================== -->
+  <div id="formulaModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-6 sm:p-7 space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold">SAT Math Formula Varaqasi & Tezkor Kalkulyator</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Digital SAT imtihonida rasmiy taqdim etiladigan formulalar va ilmiy kalkulyator</p>
+        </div>
+        <button onclick="toggleFormulaModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <div class="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+        <button onclick="switchModalTab('formulas')" id="mTabFormulas" class="flex-1 py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm">
+          Geometriya & Algebra Formulalari
+        </button>
+        <button onclick="switchModalTab('calc')" id="mTabCalc" class="flex-1 py-2 rounded-lg text-slate-600 dark:text-slate-300">
+          Ilmiy Kalkulyator
+        </button>
+      </div>
+
+      <!-- Formulalar -->
+      <div id="modalFormulasView" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+          <h4 class="font-bold text-indigo-600 dark:text-indigo-400">Doira va To‘g‘ri to‘rtburchak</h4>
+          <p>• Doira yuzi: <span class="font-mono font-semibold">A = πr²</span></p>
+          <p>• Aylana uzunligi: <span class="font-mono font-semibold">C = 2πr</span></p>
+          <p>• Doira tenglamasi: <span class="font-mono font-semibold">(x - h)² + (y - k)² = r²</span></p>
+          <p>• To‘g‘ri to‘rtburchak yuzi: <span class="font-mono font-semibold">A = lw</span></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+          <h4 class="font-bold text-emerald-600 dark:text-emerald-400">Uchburchaklar va Pifagor</h4>
+          <p>• Uchburchak yuzi: <span class="font-mono font-semibold">A = ½bh</span></p>
+          <p>• Pifagor teoremasi: <span class="font-mono font-semibold">a² + b² = c²</span></p>
+          <p>• 30°-60°-90° uchburchak: <span class="font-mono font-semibold">x, x√3, 2x</span></p>
+          <p>• 45°-45°-90° uchburchak: <span class="font-mono font-semibold">x, x, x√2</span></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+          <h4 class="font-bold text-amber-600 dark:text-amber-400">Hajm Formulalari (3D)</h4>
+          <p>• Parallelepiped: <span class="font-mono font-semibold">V = lwh</span></p>
+          <p>• Silindr: <span class="font-mono font-semibold">V = πr²h</span></p>
+          <p>• Shar (Sfera): <span class="font-mono font-semibold">V = (4/3)πr³</span></p>
+          <p>• Konus: <span class="font-mono font-semibold">V = (1/3)πr²h</span></p>
+          <p>• Piramida: <span class="font-mono font-semibold">V = (1/3)lwh</span></p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-1.5">
+          <h4 class="font-bold text-purple-600 dark:text-purple-400">Algebra & Kvadrat Tenglama</h4>
+          <p>• Kvadrat ildizlar: <span class="font-mono font-semibold">x = (-b ± √(b² - 4ac)) / 2a</span></p>
+          <p>• Parabola uchi (Vertex): <span class="font-mono font-semibold">x = -b / (2a)</span></p>
+          <p>• Chiziqli funksiya burchak koeffitsiyenti: <span class="font-mono font-semibold">m = (y₂ - y₁)/(x₂ - x₁)</span></p>
+          <p>• Uchburchak ichki burchaklari yig‘indisi: <span class="font-mono font-semibold">180° (π rad)</span></p>
+        </div>
+      </div>
+
+      <!-- Ilmiy Kalkulyator -->
+      <div id="modalCalcView" class="hidden max-w-sm mx-auto space-y-3">
+        <div class="p-4 rounded-2xl bg-slate-950 text-right font-mono">
+          <div id="calcHistory" class="text-xs text-slate-400 h-4 overflow-hidden"></div>
+          <input type="text" id="calcInput" readonly value="0" class="w-full bg-transparent text-right text-2xl font-bold text-white focus:outline-none mt-1" />
+        </div>
+        <div class="grid grid-cols-4 gap-2 font-mono text-sm font-bold">
+          <button onclick="calcClear()" class="p-3 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">C</button>
+          <button onclick="calcAppend('(')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">(</button>
+          <button onclick="calcAppend(')')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">)</button>
+          <button onclick="calcAppend('/')" class="p-3 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">÷</button>
+
+          <button onclick="calcAppend('7')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">7</button>
+          <button onclick="calcAppend('8')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">8</button>
+          <button onclick="calcAppend('9')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">9</button>
+          <button onclick="calcAppend('*')" class="p-3 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">×</button>
+
+          <button onclick="calcAppend('4')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">4</button>
+          <button onclick="calcAppend('5')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">5</button>
+          <button onclick="calcAppend('6')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">6</button>
+          <button onclick="calcAppend('-')" class="p-3 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">−</button>
+
+          <button onclick="calcAppend('1')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">1</button>
+          <button onclick="calcAppend('2')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">2</button>
+          <button onclick="calcAppend('3')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">3</button>
+          <button onclick="calcAppend('+')" class="p-3 rounded-xl bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">+</button>
+
+          <button onclick="calcSqrt()" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800">√x</button>
+          <button onclick="calcAppend('0')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">0</button>
+          <button onclick="calcAppend('.')" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">.</button>
+          <button onclick="calcEvaluate()" class="p-3 rounded-xl bg-emerald-600 text-white">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-10 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1.5">
+    <p>SAT O‘quvlik PRO • Digital SAT mustaqil tayyorgarlik platformasi</p>
+    <p>
+      <button onclick="toggleAdminModal()" class="text-[11px] text-slate-400 hover:text-indigo-500 underline transition">
+        Admin / Kodlar ro‘yxati
+      </button>
+    </p>
+  </footer>
+
+  <script>
+    // ==================== 1. SAVOLLAR VA LUG‘AT MA’LUMOTLAR BAZASI ====================
+    const QUESTIONS_BANK = [
+      // READING & WRITING (6 ta savol: 1-2 BEPUL, 3-6 PRO)
+      {
+        id: 1,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Craft & Structure (Words in Context)',
+        difficulty: 'O‘rta',
+        isPro: false,
+        passage: 'Archaeologists studying the ancient trade network along the Silk Road initially assumed that small oasis settlements merely served as passive rest stops for passing caravans. However, recent excavations revealing local kilns and specialized textile workshops suggest that these communities played a far more ______ role in producing high-value goods for regional exchange.',
+        prompt: 'Which choice completes the text with the most logical and precise word or phrase?',
+        options: [
+          'A) peripheral',
+          'B) integral',
+          'C) redundant',
+          'D) transitory'
+        ],
+        correctIndex: 1,
+        explanation: 'Matnda qadimgi voha aholisi shunchaki "passiv to‘xtash joyi" (passive rest stops) emas, balki qimmatbaho mahsulotlar ishlab chiqargan muhim ishtirokchi bo‘lgani ta’kidlanmoqda. Shu bois "integral" (ajralmas, muhim) so‘zi kontekstga eng mos keladi. "Peripheral" (ikkinchi darajali), "redundant" (ortiqcha) va "transitory" (o‘tkinchi) mazmunga zid.'
+      },
+      {
+        id: 2,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Standard English Conventions (Boundaries)',
+        difficulty: 'O‘rta',
+        isPro: false,
+        passage: 'Marine biologist Dr. Elena Rostova spent three years mapping bioluminescent organisms in the Mariana Trench ______ her findings demonstrated that deep-sea light production occurs at depths previously thought devoid of complex visual signaling.',
+        prompt: 'Which choice completes the text so that it conforms to the conventions of Standard English?',
+        options: [
+          'A) Trench, her',
+          'B) Trench; her',
+          'C) Trench her',
+          'D) Trench, and, her'
+        ],
+        correctIndex: 1,
+        explanation: 'Bu yerda ikkita mustaqil gap (Independent Clauses) berilgan: 1) "Marine biologist Dr. Elena Rostova spent..." va 2) "her findings demonstrated...". Ularni faqat vergul bilan bog‘lash mumkin emas (comma splice). Nuqtali vergul (;) ikkita mantiqan bog‘liq mustaqil gapni to‘g‘ri birlashtiradi.'
+      },
+      {
+        id: 3,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Expression of Ideas (Transitions)',
+        difficulty: 'Oson',
+        isPro: true,
+        passage: 'Urban vertical farms require substantially less water and land per kilogram of produce than conventional open-field agriculture. ______, their high electricity demand for artificial LED lighting and climate control currently limits their economic viability for staple crops like wheat and rice.',
+        prompt: 'Which choice completes the text with the most logical transition?',
+        options: [
+          'A) Consequently',
+          'B) Similarly',
+          'C) Conversely',
+          'D) For example'
+        ],
+        correctIndex: 2,
+        explanation: 'Birinchi gapda vertikal fermalarning ustunligi (kam suv va yer sarfi), ikkinchi gapda esa ularning kamchiligi (yuqori elektr energiyasi xarajati) keltirilgan. Qarama-qarshi fikrlarni bog‘lash uchun "Conversely" (Aksincha / Boshqa tomondan) eng to‘g‘ri bog‘lovchi hisoblanadi.'
+      },
+      {
+        id: 4,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Information & Ideas (Command of Evidence)',
+        difficulty: 'Qiyin',
+        isPro: true,
+        passage: 'A team of ecologists hypothesized that urban songbirds sing at higher frequencies than their rural counterparts primarily to prevent their calls from being masked by low-frequency traffic noise. To test this, the researchers recorded birds in a major city during regular weekday rush hours and again during a sudden, week-long citywide transit strike that dramatically reduced vehicle traffic.',
+        prompt: 'Which finding, if true, would most directly support the ecologists’ hypothesis?',
+        options: [
+          'A) Rural songbirds maintained consistent vocal frequencies across both weekdays and weekends.',
+          'B) During the transit strike, urban songbirds significantly lowered the minimum frequency of their songs compared to rush-hour recordings.',
+          'C) The total number of songbirds observed in city parks increased slightly during the transit strike.',
+          'D) Urban songbirds sang for longer durations per hour than rural songbirds regardless of traffic levels.'
+        ],
+        correctIndex: 1,
+        explanation: 'Gipotezaga ko‘ra, shahar qushlari past chastotali transport shovqini bosib ketmasligi uchun balandroq chastotada sayraydi. Agar transport ish tashlashi paytida (shovqin kamayganda) qushlar o‘z sayrash chastotasini pasaytirgan bo‘lsa (B javob), bu bevosita shovqin sabab bo‘lganini tasdiqlaydi.'
+      },
+      {
+        id: 5,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Standard English Conventions (Subject-Verb Agreement)',
+        difficulty: 'O‘rta',
+        isPro: true,
+        passage: 'The newly digitized archive of nineteenth-century astronomical glass plates, along with detailed handwritten observation logs from three observatories, ______ researchers to track subtle long-term shifts in stellar brightness.',
+        prompt: 'Which choice completes the text so that it conforms to the conventions of Standard English?',
+        options: [
+          'A) enable',
+          'B) have enabled',
+          'C) enables',
+          'D) are enabling'
+        ],
+        correctIndex: 2,
+        explanation: 'Gapning asosiy egasi — birlikdagi "The newly digitized archive" (arxiv). Vergullar orasidagi "along with detailed handwritten observation logs..." iborasi qo‘shimcha ma’lumot bo‘lib, fe’lning soniga ta’sir qilmaydi. Birlikdagi ega uchun "enables" fe’li to‘g‘ri keladi.'
+      },
+      {
+        id: 6,
+        section: 'rw',
+        sectionLabel: 'Reading & Writing',
+        topic: 'Standard English Conventions (Modifiers)',
+        difficulty: 'Qiyin',
+        isPro: true,
+        passage: 'Published in 1962 after years of meticulous toxicological research, ______ sparked a nationwide debate over pesticide regulation and catalyzed the modern environmental movement.',
+        prompt: 'Which choice completes the text so that it conforms to the conventions of Standard English?',
+        options: [
+          'A) marine biologist Rachel Carson’s book Silent Spring',
+          'B) marine biologist Rachel Carson wrote Silent Spring, which',
+          'C) a nationwide debate was sparked by Rachel Carson’s Silent Spring, which',
+          'D) the modern environmental movement was catalyzed by Silent Spring, which'
+        ],
+        correctIndex: 0,
+        explanation: 'Gap boshidagi "Published in 1962..." sifatdoshli iborasi nashr etilgan kitobga tegishli. Shuning uchun verguldan keyin darhol kitobning o‘zi — "marine biologist Rachel Carson’s book Silent Spring" kelishi shart (Dangling Modifier qoidasi).'
+      },
+
+      // MATH (6 ta savol: 1-2 BEPUL, 3-6 PRO)
+      {
+        id: 7,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Algebra (Linear Equations)',
+        difficulty: 'Oson',
+        isPro: false,
+        passage: 'A tutor charges a one-time registration fee of $25 plus $40 per hour for SAT preparation sessions. If a student pays a total of $305 for a package of sessions, which equation represents this situation, and how many hours (h) did the student purchase?',
+        prompt: 'What is the value of h?',
+        options: [
+          'A) 6',
+          'B) 7',
+          'C) 8',
+          'D) 9'
+        ],
+        correctIndex: 1,
+        explanation: 'Vaziyatni chiziqli tenglama ko‘rinishida yozamiz: 40h + 25 = 305. Ikkala tomondan 25 ni ayiramiz: 40h = 280. Endi 280 ni 40 ga bo‘lamiz: h = 280 / 40 = 7 soat.'
+      },
+      {
+        id: 8,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Advanced Math (Quadratics)',
+        difficulty: 'O‘rta',
+        isPro: false,
+        passage: 'Consider the quadratic equation:\n\nx² - 10x + c = 0\n\nIn the given equation, c is a constant. The equation has exactly one real solution.',
+        prompt: 'What is the value of c?',
+        options: [
+          'A) 5',
+          'B) 10',
+          'C) 25',
+          'D) 100'
+        ],
+        correctIndex: 2,
+        explanation: 'Kvadrat tenglama ax² + bx + c = 0 faqat bitta haqiqiy yechimga ega bo‘lishi uchun diskriminant nolga teng bo‘lishi kerak: D = b² - 4ac = 0. Bu yerda a = 1, b = -10. Demak, (-10)² - 4(1)(c) = 0 → 100 - 4c = 0 → 4c = 100 → c = 25.'
+      },
+      {
+        id: 9,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Problem-Solving & Data Analysis (Percentages)',
+        difficulty: 'O‘rta',
+        isPro: true,
+        passage: 'A laptop’s original price was increased by 20% for a holiday catalog, and then the new catalog price was discounted by 20% during a clearance sale.',
+        prompt: 'The final sale price is what percent of the original price?',
+        options: [
+          'A) 96%',
+          'B) 100%',
+          'C) 104%',
+          'D) 80%'
+        ],
+        correctIndex: 0,
+        explanation: 'Boshlang‘ich narxni P = 100 deb olaylik. 20% oshirilgandan keyingi narx: 100 × 1.20 = 120. So‘ngra 120 dan 20% chegirma qilinadi: 120 × (1 - 0.20) = 120 × 0.80 = 96. Demak, yakuniy narx boshlang‘ich narxning 96% ini tashkil qiladi.'
+      },
+      {
+        id: 10,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Geometry & Trigonometry (Circles)',
+        difficulty: 'Qiyin',
+        isPro: true,
+        passage: 'A circle in the xy-plane has the equation:\n\nx² + y² - 6x + 8y = 11',
+        prompt: 'What is the radius of the circle?',
+        options: [
+          'A) √11',
+          'B) 6',
+          'C) 11',
+          'D) 36'
+        ],
+        correctIndex: 1,
+        explanation: 'Tenglamani to‘la kvadratga keltiramiz: (x² - 6x + 9) + (y² + 8y + 16) = 11 + 9 + 16. Bundan (x - 3)² + (y + 4)² = 36 hosil bo‘ladi. Doira tenglamasi (x - h)² + (y - k)² = r² bo‘lgani uchun r² = 36, ya’ni radius r = 6 ga teng.'
+      },
+      {
+        id: 11,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Algebra (Systems of Equations)',
+        difficulty: 'O‘rta',
+        isPro: true,
+        passage: 'Solve the system of linear equations:\n\n3x + 2y = 19\n5x - 2y = 13',
+        prompt: 'What is the value of x + y?',
+        options: [
+          'A) 4',
+          'B) 5.5',
+          'C) 7.5',
+          'D) 8'
+        ],
+        correctIndex: 2,
+        explanation: 'Ikkala tenglamani hadma-had qo‘shamiz: (3x + 5x) + (2y - 2y) = 19 + 13 → 8x = 32 → x = 4. Endi x = 4 ni birinchi tenglamaga qo‘yamiz: 3(4) + 2y = 19 → 12 + 2y = 19 → 2y = 7 → y = 3.5. Shunda x + y = 4 + 3.5 = 7.5.'
+      },
+      {
+        id: 12,
+        section: 'math',
+        sectionLabel: 'Math',
+        topic: 'Geometry & Trigonometry (Right Triangles)',
+        difficulty: 'Qiyin',
+        isPro: true,
+        passage: 'In right triangle ABC, angle C is 90°, and sin(A) = 5/13.',
+        prompt: 'What is the value of cos(B)?',
+        options: [
+          'A) 5/13',
+          'B) 12/13',
+          'C) 5/12',
+          'D) 13/12'
+        ],
+        correctIndex: 0,
+        explanation: 'To‘g‘ri burchakli uchburchakda o‘tkir burchaklar yig‘indisi 90° ga teng (A + B = 90°). Trigonometriyaning asosiy ayniyatiga ko‘ra, agar A + B = 90° bo‘lsa, sin(A) = cos(B) bo‘ladi. Demak, cos(B) = 5/13.'
+      }
+    ];
+
+    const VOCAB_DECK = [
+      { id: 1, isPro: false, word: 'Ubiquitous', pron: '/juːˈbɪk.wɪ.təs/', pos: 'adjective', uz: 'Hamma joyda mavjud, keng tarqalgan', def: 'Present, appearing, or found everywhere.', ex: 'Smartphones have become ubiquitous in modern classrooms.' },
+      { id: 2, isPro: false, word: 'Bolster', pron: '/ˈboʊl.stər/', pos: 'verb', uz: 'Qo‘llab-quvvatlamoq, mustahkamlamoq', def: 'To support, strengthen, or prop up an argument or structure.', ex: 'New fossil evidence helped bolster the paleontologist’s hypothesis.' },
+      { id: 3, isPro: false, word: 'Ephemeral', pron: '/ɪˈfem.ər.əl/', pos: 'adjective', uz: 'Qisqa muddatli, o‘tkinchi', def: 'Lasting for a very short time.', ex: 'Desert wildflowers are ephemeral, blooming for only a few days after rain.' },
+      { id: 4, isPro: false, word: 'Ambivalent', pron: '/æmˈbɪv.ə.lənt/', pos: 'adjective', uz: 'Ikki xil qarashga ega, ikkilanuvchi', def: 'Having mixed feelings or contradictory ideas about something.', ex: 'Residents felt ambivalent about the new highway, welcoming faster travel but fearing noise.' },
+      { id: 5, isPro: true, word: 'Corroborate', pron: '/kəˈrɑː.bə.reɪt/', pos: 'verb', uz: 'Tasdiqlamoq, dalil bilan quvvatlamoq', def: 'To confirm or give support to a statement, theory, or finding.', ex: 'Independent satellite measurements corroborated the ground station’s temperature data.' },
+      { id: 6, isPro: true, word: 'Mitigate', pron: '/ˈmɪt.ɪ.ɡeɪt/', pos: 'verb', uz: 'Yumshatmoq, kamaytirmoq (zararni)', def: 'To make less severe, serious, or painful.', ex: 'Planting coastal mangroves helps mitigate storm surge damage.' },
+      { id: 7, isPro: true, word: 'Pragmatic', pron: '/præɡˈmæt.ɪk/', pos: 'adjective', uz: 'Amaliy, voqelikka asoslangan', def: 'Dealing with things sensibly and realistically rather than theoretically.', ex: 'The city council adopted a pragmatic approach to reducing traffic congestion.' },
+      { id: 8, isPro: true, word: 'Undermine', pron: '/ˌʌn.dərˈmaɪn/', pos: 'verb', uz: 'Zaiflashtirmoq, putur yetkazmoq', def: 'To erode the base or foundation; to weaken gradually.', ex: 'Inconsistent sampling methods can undermine the validity of a scientific study.' },
+      { id: 9, isPro: true, word: 'Ameliorate', pron: '/əˈmiːl.jə.reɪt/', pos: 'verb', uz: 'Yaxshilamoq, yengillashtirmoq', def: 'To make something bad or unsatisfactory better.', ex: 'Targeted tutoring programs were introduced to ameliorate learning gaps.' },
+      { id: 10, isPro: true, word: 'Disparate', pron: '/ˈdɪs.pər.ət/', pos: 'adjective', uz: 'Bir-biridan tubdan farq qiluvchi', def: 'Essentially different in kind; not allowing comparison.', ex: 'The researcher synthesized data from disparate fields such as linguistics and genetics.' },
+      { id: 11, isPro: true, word: 'Preclude', pron: '/prɪˈkluːd/', pos: 'verb', uz: 'Oldini olmoq, imkonsiz qilmoq', def: 'To prevent from happening; make impossible.', ex: 'Cloud cover did not preclude astronomers from observing the eclipse via radio telescopes.' },
+      { id: 12, isPro: true, word: 'Tenacious', pron: '/təˈneɪ.ʃəs/', pos: 'adjective', uz: 'Qat’iyatli, mustahkam', def: 'Tending to keep a firm hold; persistent and determined.', ex: 'Despite early setbacks, the team remained tenacious in pursuing a clean energy solution.' },
+      { id: 13, isPro: true, word: 'Superfluous', pron: '/suːˈpɜːr.flu.əs/', pos: 'adjective', uz: 'Ortiqcha, keraksiz', def: 'Unnecessary, especially through being more than enough.', ex: 'Good technical writing eliminates superfluous adjectives to keep sentences clear.' },
+      { id: 14, isPro: true, word: 'Nuanced', pron: '/ˈnuː.ɑːnst/', pos: 'adjective', uz: 'Nozik jihatlarga boy, chuqur', def: 'Characterized by subtle shades of meaning or expression.', ex: 'The historian offered a nuanced interpretation of the economic reforms.' },
+      { id: 15, isPro: true, word: 'Conspicuous', pron: '/kənˈspɪk.ju.əs/', pos: 'adjective', uz: 'Yaqqol ko‘zga tashlanadigan', def: 'Standing out so as to be clearly visible; attracting notice.', ex: 'The bright red plumage of the male cardinal makes it conspicuous in winter.' },
+      { id: 16, isPro: true, word: 'Speculative', pron: '/ˈspek.jə.lə.tɪv/', pos: 'adjective', uz: 'Taxminiy, farazga asoslangan', def: 'Engaged in, expressing, or based on conjecture rather than knowledge.', ex: 'Without direct artifacts, claims about the monument’s ritual purpose remain speculative.' }
+    ];
+
+    const VALID_PROMO_CODES = {
+      'SATPRO2026': { plan: '1 Oylik PRO', days: 30 },
+      'PRO1MONTH': { plan: '3 Oylik PRO', days: 90 },
+      'VIPACCESS': { plan: 'VIP Mentorlik', days: 180 }
+    };
+
+    const DEFAULT_PLANNER_TASKS = [
+      { id: 101, text: 'Dushanba: Algebra — Chiziqli tenglamalar va funksiyalar (15 ta savol)', done: true },
+      { id: 102, text: 'Seshanba: Reading & Writing — Words in Context va Transitions mashqlari', done: false },
+      { id: 103, text: 'Chorshanba: SAT Akademik Lug‘at — 16 ta fleşkartani yodlash va takrorlash', done: false },
+      { id: 104, text: 'Payshanba: Advanced Math — Kvadrat tenglamalar va darajali funksiyalar', done: false },
+      { id: 105, text: 'Juma: Standard English Conventions — Tinish belgilari (Boundaries) tahlili', done: false },
+      { id: 106, text: 'Shanba: Geometry & Trigonometry — Doira tenglamasi va uchburchaklar', done: false },
+      { id: 107, text: 'Yakshanba: Mini-imtihon rejimi (Vaqt bilan) va xatolar ustida ishlash', done: false }
+    ];
+
+    // ==================== 2. HOLAT (STATE) VA LOCALSTORAGE ====================
+    let state = {
+      activeTab: 'dashboard',
+      isPro: false,
+      proPlanName: '',
+      proExpiresAt: '',
+      selectedModalPlan: { name: '3 Oylik PRO', price: '189 000 so‘m' },
+      targetScore: 1450,
+      quizCategory: 'all',
+      quizMode: 'instant',
+      examSubmitted: false,
+      currentQIndex: 0,
+      userAnswers: {},
+      flaggedQuestions: {},
+      vocabStatus: {},
+      vocabFilter: 'all',
+      currentVocabIdx: 0,
+      plannerTasks: DEFAULT_PLANNER_TASKS,
+      scoreHistory: []
+    };
+
+    let timerSeconds = 20 * 60;
+    let timerRunning = true;
+    let timerInterval = null;
+
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem('sat_oquvlik_pro_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.isPro = !!parsed.isPro;
+          state.proPlanName = parsed.proPlanName || '';
+          state.proExpiresAt = parsed.proExpiresAt || '';
+          state.targetScore = parsed.targetScore || 1450;
+          state.userAnswers = parsed.userAnswers || {};
+          state.flaggedQuestions = parsed.flaggedQuestions || {};
+          state.vocabStatus = parsed.vocabStatus || {};
+          state.plannerTasks = parsed.plannerTasks && parsed.plannerTasks.length ? parsed.plannerTasks : DEFAULT_PLANNER_TASKS;
+          state.scoreHistory = parsed.scoreHistory || [];
+        }
+        if (localStorage.getItem('sat_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {
+        console.error('Storage load error:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('sat_oquvlik_pro_v1', JSON.stringify({
+          isPro: state.isPro,
+          proPlanName: state.proPlanName,
+          proExpiresAt: state.proExpiresAt,
+          targetScore: state.targetScore,
+          userAnswers: state.userAnswers,
+          flaggedQuestions: state.flaggedQuestions,
+          vocabStatus: state.vocabStatus,
+          plannerTasks: state.plannerTasks,
+          scoreHistory: state.scoreHistory
+        }));
+      } catch (e) {
+        console.error('Storage save error:', e);
+      }
+      updateSubscriptionUI();
+      refreshAllStats();
+    }
+
+    function updateSubscriptionUI() {
+      const headerArea = document.getElementById('subStatusHeaderArea');
+      const heroTag = document.getElementById('heroProTag');
+      const heroUnlockBtn = document.getElementById('heroUnlockBtn');
+      const examLock = document.getElementById('examModeLockIcon');
+      const gramLock = document.getElementById('grammarLockIcon');
+      const plannerLock = document.getElementById('plannerAddLockIcon');
+      const demoNotice = document.getElementById('demoQuizNotice');
+      const adminStatus = document.getElementById('adminStatusLabel');
+
+      if (state.isPro) {
+        headerArea.innerHTML = `
+          <div class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">
+            <span>👑</span>
+            <span>PRO AKTIV</span>
+            <span class="hidden md:inline font-normal opacity-80">(${state.proExpiresAt} gacha)</span>
+          </div>
+        `;
+        if (heroTag) {
+          heroTag.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold';
+          heroTag.textContent = `👑 ${state.proPlanName} • Barcha bo‘limlar ochiq`;
+        }
+        if (heroUnlockBtn) heroUnlockBtn.classList.add('hidden');
+        if (examLock) examLock.classList.add('hidden');
+        if (gramLock) gramLock.classList.add('hidden');
+        if (plannerLock) plannerLock.classList.add('hidden');
+        if (demoNotice) {
+          demoNotice.textContent = '(PRO obuna faol — barcha 12 ta savol va Imtihon rejimi ochiq)';
+          demoNotice.className = 'text-[11px] font-semibold text-emerald-600 dark:text-emerald-400';
+        }
+        if (adminStatus) adminStatus.textContent = `PRO AKTIV (${state.proPlanName})`;
+      } else {
+        headerArea.innerHTML = `
+          <span class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold">
+            BEPUL REJIM (DEMO)
+          </span>
+          <button onclick="openProModal('PRO obunani faollashtirish')" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs shadow-sm transition flex items-center gap-1">
+            <span>👑</span>
+            <span>PRO obunani ochish</span>
+          </button>
+        `;
+        if (heroTag) {
+          heroTag.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs font-bold';
+          heroTag.textContent = '★ Freemium Demo Rejimi';
+        }
+        if (heroUnlockBtn) heroUnlockBtn.classList.remove('hidden');
+        if (examLock) examLock.classList.remove('hidden');
+        if (gramLock) gramLock.classList.remove('hidden');
+        if (plannerLock) plannerLock.classList.remove('hidden');
+        if (demoNotice) {
+          demoNotice.textContent = '(Har bo‘limda 1–2 savollar BEPUL, 3–6 savollar 🔒 PRO)';
+          demoNotice.className = 'text-[11px] font-semibold text-amber-600 dark:text-amber-400';
+        }
+        if (adminStatus) adminStatus.textContent = 'BEPUL (DEMO)';
+      }
+    }
+
+    // ==================== PRO MODAL & ACTIVATION LOGIC ====================
+    function openProModal(reason = '') {
+      const reasonEl = document.getElementById('proTriggerReason');
+      reasonEl.textContent = reason ? `• ${reason}` : '';
+      selectPlan(state.selectedModalPlan.name, state.selectedModalPlan.price);
+      document.getElementById('proModal').classList.remove('hidden');
+    }
+
+    function closeProModal() {
+      document.getElementById('proModal').classList.add('hidden');
+    }
+
+    function selectPlan(name, price) {
+      state.selectedModalPlan = { name, price };
+      document.getElementById('selectedPlanSummary').textContent = `${name} — ${price}`;
+
+      document.querySelectorAll('.plan-card').forEach(c => {
+        c.classList.remove('border-amber-500', 'bg-amber-50/30', 'dark:bg-amber-950/20', 'shadow-md');
+        c.classList.add('border-slate-200', 'dark:border-slate-800');
+      });
+
+      const activeCardId = name.includes('1 Oylik') ? 'planCard1' : (name.includes('3 Oylik') ? 'planCard2' : 'planCard3');
+      const activeCard = document.getElementById(activeCardId);
+      if (activeCard) {
+        activeCard.classList.remove('border-slate-200', 'dark:border-slate-800');
+        activeCard.classList.add('border-amber-500', 'bg-amber-50/30', 'dark:bg-amber-950/20', 'shadow-md');
+      }
+
+      const msg = encodeURIComponent(`Assalomu alaykum! SAT O‘quvlik PRO (${name} - ${price}) obunasini faollashtirmoqchiman.`);
+      document.getElementById('telegramCheckoutLink').href = `https://t.me/sat_oquvlik_support?text=${msg}`;
+    }
+
+    function fillDemoPromoCode() {
+      document.getElementById('activationCodeInput').value = 'SATPRO2026';
+    }
+
+    function activateProCode() {
+      const input = document.getElementById('activationCodeInput');
+      const code = input.value.trim().toUpperCase();
+      if (!code) {
+        showToast('Iltimos, aktivatsiya kodini kiriting', '⚠️');
+        return;
+      }
+
+      const matched = VALID_PROMO_CODES[code];
+      if (!matched) {
+        showToast('Noto‘g‘ri kod! Admindan faol kod oling', '❌');
+        return;
+      }
+
+      const expDate = new Date();
+      expDate.setDate(expDate.getDate() + matched.days);
+      const expStr = `${expDate.getDate().toString().padStart(2, '0')}.${(expDate.getMonth() + 1).toString().padStart(2, '0')}.${expDate.getFullYear()}`;
+
+      state.isPro = true;
+      state.proPlanName = matched.plan;
+      state.proExpiresAt = expStr;
+      input.value = '';
+      saveState();
+      closeProModal();
+      renderQuiz();
+      renderFlashcard();
+      showToast(`Tabriklaymiz! ${matched.plan} faollashtirildi`, '👑');
+    }
+
+    function toggleAdminModal() {
+      document.getElementById('adminModal').classList.toggle('hidden');
+    }
+
+    function lockBackToDemo() {
+      state.isPro = false;
+      state.proPlanName = '';
+      state.proExpiresAt = '';
+      if (state.quizMode === 'exam') {
+        setQuizMode('instant');
+      }
+      setStudySubTab('flashcards');
+      saveState();
+      renderQuiz();
+      renderFlashcard();
+      toggleAdminModal();
+      showToast('Bepul (Demo) rejimiga qaytarildi', '🔒');
+    }
+
+    function showToast(msg, icon = '✅') {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2400);
+    }
+
+    // ==================== 3. NAVIGATSIYA VA MAVZU ====================
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-white', 'dark:bg-slate-700', 'text-indigo-600', 'dark:text-white', 'shadow-sm');
+          btn.classList.add('text-slate-600', 'dark:text-slate-300');
+        }
+      });
+
+      if (tabId === 'practice') {
+        renderQuiz();
+      } else if (tabId === 'vocab') {
+        renderFlashcard();
+      } else if (tabId === 'planner') {
+        renderPlanner();
+      }
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('sat_theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    // ==================== 4. BALL HISOBLAGICHI (400–1600) ====================
+    function updateScoreEstimator() {
+      const rw1 = parseInt(document.getElementById('rwM1').value, 10);
+      const rw2 = parseInt(document.getElementById('rwM2').value, 10);
+      const m1 = parseInt(document.getElementById('mathM1').value, 10);
+      const m2 = parseInt(document.getElementById('mathM2').value, 10);
+
+      document.getElementById('rwM1Val').textContent = rw1;
+      document.getElementById('rwM2Val').textContent = rw2;
+      document.getElementById('mathM1Val').textContent = m1;
+      document.getElementById('mathM2Val').textContent = m2;
+
+      const rwHardRoute = rw1 >= 15;
+      const mathHardRoute = m1 >= 13;
+
+      document.getElementById('rwRoutingNote').textContent = rwHardRoute
+        ? '1-modul natijasi yuqori (≥15): 2-modulda murakkab (Hard) savollar ochiladi (800 gacha imkoniyat).'
+        : '1-modul natijasi pastroq (<15): 2-modulda osonroq (Lower) savollar ochiladi (maksimal ~650).';
+
+      document.getElementById('mathRoutingNote').textContent = mathHardRoute
+        ? '1-modul natijasi yuqori (≥13): 2-modulda murakkab (Hard) savollar ochiladi (800 gacha imkoniyat).'
+        : '1-modul natijasi pastroq (<13): 2-modulda osonroq (Lower) savollar ochiladi (maksimal ~650).';
+
+      const rwRaw = rw1 + rw2;
+      const mathRaw = m1 + m2;
+
+      let rwScaled = Math.round((200 + (rwRaw / 54) * 600) / 10) * 10;
+      if (!rwHardRoute && rwScaled > 650) rwScaled = 650;
+
+      let mathScaled = Math.round((200 + (mathRaw / 44) * 600) / 10) * 10;
+      if (!mathHardRoute && mathScaled > 650) mathScaled = 650;
+
+      const total = rwScaled + mathScaled;
+
+      document.getElementById('rwScoreOut').textContent = rwScaled;
+      document.getElementById('mathScoreOut').textContent = mathScaled;
+      document.getElementById('summaryRw').textContent = rwScaled;
+      document.getElementById('summaryMath').textContent = mathScaled;
+      document.getElementById('totalSatScore').textContent = total;
+
+      let pctText = 'Boshlang‘ich daraja — muntazam mashq tavsiya etiladi';
+      if (total >= 1500) pctText = 'Taxminiy persentil: ~98–99% (Top universitetlar darajasi)';
+      else if (total >= 1400) pctText = 'Taxminiy persentil: ~93–96% (Juda yuqori raqobatbardosh natija)';
+      else if (total >= 1250) pctText = 'Taxminiy persentil: ~81–88% (Yaxshi akademik ko‘rsatkich)';
+      else if (total >= 1100) pctText = 'Taxminiy persentil: ~60–75% (O‘rtacha ko‘rsatkich)';
+      document.getElementById('scorePercentileText').textContent = pctText;
+    }
+
+    function saveEstimatedScoreToHistory() {
+      const total = parseInt(document.getElementById('totalSatScore').textContent, 10);
+      const rw = parseInt(document.getElementById('summaryRw').textContent, 10);
+      const math = parseInt(document.getElementById('summaryMath').textContent, 10);
+      const now = new Date();
+      const dateStr = `${now.getDate().toString().padStart(2, '0')}.${(now.getMonth() + 1).toString().padStart(2, '0')}.${now.getFullYear()}`;
+
+      state.scoreHistory.unshift({
+        date: dateStr,
+        total,
+        rw,
+        math,
+        label: 'Kalkulyator sinovi'
+      });
+      if (state.scoreHistory.length > 10) state.scoreHistory.pop();
+      saveState();
+      showToast(`${total} ball natijalar tarixiga saqlandi`, '📊');
+    }
+
+    // ==================== 5. AMALIY TESTLAR TIZIMI ====================
+    function getFilteredQuestions() {
+      if (state.quizCategory === 'all') return QUESTIONS_BANK;
+      return QUESTIONS_BANK.filter(q => q.section === state.quizCategory);
+    }
+
+    function setQuizCategory(cat) {
+      state.quizCategory = cat;
+      state.currentQIndex = 0;
+      document.querySelectorAll('.qcat-btn').forEach(btn => {
+        if (btn.dataset.qcat === cat) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+        }
+      });
+      renderQuiz();
+    }
+
+    function setQuizMode(mode) {
+      if (mode === 'exam' && !state.isPro) {
+        openProModal('Imtihon rejimi faqat PRO foydalanuvchilar uchun');
+        return;
+      }
+      state.quizMode = mode;
+      state.examSubmitted = false;
+      document.getElementById('examSummaryCard').classList.add('hidden');
+
+      const instBtn = document.getElementById('modeInstantBtn');
+      const examBtn = document.getElementById('modeExamBtn');
+      if (mode === 'instant') {
+        instBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        examBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        document.getElementById('submitExamBtn').classList.add('hidden');
+      } else {
+        examBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        instBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        document.getElementById('submitExamBtn').classList.remove('hidden');
+      }
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const list = getFilteredQuestions();
+      if (!list.length) return;
+      if (state.currentQIndex >= list.length) state.currentQIndex = 0;
+
+      const q = list[state.currentQIndex];
+      const userChoice = state.userAnswers[q.id];
+      const showFeedback = (state.quizMode === 'instant' && userChoice !== undefined) || (state.quizMode === 'exam' && state.examSubmitted);
+
+      // Savollar xaritasi
+      const pillsBox = document.getElementById('questionPills');
+      pillsBox.innerHTML = '';
+      let answeredCount = 0;
+      list.forEach((item, idx) => {
+        const ans = state.userAnswers[item.id];
+        if (ans !== undefined) answeredCount++;
+        const locked = item.isPro && !state.isPro;
+
+        const btn = document.createElement('button');
+        btn.innerHTML = locked ? `<span>${idx + 1}</span><span class="text-[9px] ml-0.5">🔒</span>` : `${idx + 1}`;
+        let classes = 'w-10 h-9 rounded-xl text-xs font-bold transition flex items-center justify-center relative ';
+
+        if (idx === state.currentQIndex) {
+          classes += 'ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900 ';
+        }
+
+        if (locked) {
+          classes += 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/60 hover:bg-amber-100';
+        } else if (showFeedback && ans !== undefined) {
+          classes += ans === item.correctIndex
+            ? 'bg-emerald-500 text-white'
+            : 'bg-rose-500 text-white';
+        } else if (ans !== undefined) {
+          classes += 'bg-indigo-600 text-white';
+        } else {
+          classes += 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+
+        btn.className = classes;
+        btn.onclick = () => {
+          if (locked) {
+            openProModal(`${item.sectionLabel} #${idx + 1} savoli PRO obunada ochiladi`);
+            return;
+          }
+          state.currentQIndex = idx;
+          renderQuiz();
+        };
+
+        if (state.flaggedQuestions[item.id] && !locked) {
+          const dot = document.createElement('span');
+          dot.className = 'absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white dark:border-slate-900';
+          btn.appendChild(dot);
+        }
+
+        pillsBox.appendChild(btn);
+      });
+
+      document.getElementById('quizProgressLabel').textContent = `Javob berilgan: ${answeredCount} / ${list.length}`;
+
+      const secBadge = document.getElementById('qBadgeSection');
+      secBadge.textContent = q.sectionLabel;
+      secBadge.className = q.section === 'rw'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
+        : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+
+      document.getElementById('qBadgeTopic').textContent = q.topic;
+      document.getElementById('qBadgeDifficulty').textContent = `Daraja: ${q.difficulty}`;
+
+      document.getElementById('qPassageBox').innerHTML = q.passage.replace(/\n/g, '<br/>');
+      document.getElementById('qPromptText').textContent = `${state.currentQIndex + 1}. ${q.prompt}`;
+
+      const isFlagged = !!state.flaggedQuestions[q.id];
+      document.getElementById('markFlagText').textContent = isFlagged ? 'Belgilangan (olib tashlash)' : 'Keyinroq ko‘rish uchun belgilash';
+      document.getElementById('markFlagBtn').className = isFlagged
+        ? 'text-xs font-bold text-amber-600 flex items-center gap-1.5 transition'
+        : 'text-xs font-semibold text-slate-500 hover:text-amber-600 flex items-center gap-1.5 transition';
+
+      const optsContainer = document.getElementById('qOptionsContainer');
+      optsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const optBtn = document.createElement('button');
+        let btnClass = 'w-full text-left p-4 rounded-2xl border-2 text-sm font-medium transition flex items-center justify-between gap-3 ';
+
+        if (showFeedback) {
+          if (optIdx === q.correctIndex) {
+            btnClass += 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
+          } else if (optIdx === userChoice && optIdx !== q.correctIndex) {
+            btnClass += 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+          } else {
+            btnClass += 'border-slate-200 dark:border-slate-800 opacity-65';
+          }
+        } else {
+          if (optIdx === userChoice) {
+            btnClass += 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-900 dark:text-indigo-200 font-semibold';
+          } else {
+            btnClass += 'border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700 hover:bg-slate-50 dark:hover:bg-slate-800/50';
+          }
+        }
+
+        optBtn.className = btnClass;
+        optBtn.innerHTML = `<span>${optText}</span>`;
+
+        if (showFeedback) {
+          if (optIdx === q.correctIndex) {
+            optBtn.innerHTML += `<span class="text-emerald-600 dark:text-emerald-400 font-bold text-xs">✓ To‘g‘ri</span>`;
+          } else if (optIdx === userChoice) {
+            optBtn.innerHTML += `<span class="text-rose-600 dark:text-rose-400 font-bold text-xs">✕ Xato</span>`;
+          }
+        }
+
+        optBtn.onclick = () => {
+          if (state.quizMode === 'exam' && state.examSubmitted) return;
+          state.userAnswers[q.id] = optIdx;
+          saveState();
+          renderQuiz();
+        };
+
+        optsContainer.appendChild(optBtn);
+      });
+
+      const expBox = document.getElementById('qExplanationBox');
+      if (showFeedback) {
+        expBox.classList.remove('hidden');
+        const isCorrect = userChoice === q.correctIndex;
+        expBox.className = isCorrect
+          ? 'mt-4 p-4 sm:p-5 rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30 text-sm leading-relaxed space-y-2'
+          : 'mt-4 p-4 sm:p-5 rounded-2xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/60 dark:bg-amber-950/30 text-sm leading-relaxed space-y-2';
+
+        document.getElementById('qResultBanner').textContent = userChoice === undefined
+          ? 'Javob belgilanmagan'
+          : (isCorrect ? '🎉 Barakalla! Javobingiz to‘g‘ri.' : '💡 E’tibor bering — quyida tahlilni o‘qing:');
+        document.getElementById('qExplanationText').textContent = q.explanation;
+      } else {
+        expBox.classList.add('hidden');
+      }
+
+      document.getElementById('prevQBtn').disabled = state.currentQIndex === 0;
+      document.getElementById('nextQBtn').disabled = state.currentQIndex === list.length - 1;
+    }
+
+    function prevQuestion() {
+      if (state.currentQIndex > 0) {
+        state.currentQIndex--;
+        renderQuiz();
+      }
+    }
+
+    function nextQuestion() {
+      const list = getFilteredQuestions();
+      if (state.currentQIndex < list.length - 1) {
+        const nextItem = list[state.currentQIndex + 1];
+        if (nextItem.isPro && !state.isPro) {
+          openProModal('Keyingi savollar PRO obunada mavjud');
+          return;
+        }
+        state.currentQIndex++;
+        renderQuiz();
+      }
+    }
+
+    function toggleMarkQuestion() {
+      const list = getFilteredQuestions();
+      const q = list[state.currentQIndex];
+      if (!q) return;
+      if (state.flaggedQuestions[q.id]) {
+        delete state.flaggedQuestions[q.id];
+      } else {
+        state.flaggedQuestions[q.id] = true;
+      }
+      saveState();
+      renderQuiz();
+    }
+
+    function finishExamMode() {
+      state.examSubmitted = true;
+      const list = getFilteredQuestions();
+      let correct = 0;
+      list.forEach(q => {
+        if (state.userAnswers[q.id] === q.correctIndex) correct++;
+      });
+      const pct = Math.round((correct / list.length) * 100);
+      const estScale = Math.round((400 + (correct / list.length) * 1200) / 10) * 10;
+
+      const now = new Date();
+      const dateStr = `${now.getDate().toString().padStart(2, '0')}.${(now.getMonth() + 1).toString().padStart(2, '0')}.${now.getFullYear()}`;
+      state.scoreHistory.unshift({
+        date: dateStr,
+        total: estScale,
+        rw: null,
+        math: null,
+        label: `Mini-imtihon (${correct}/${list.length})`
+      });
+      if (state.scoreHistory.length > 10) state.scoreHistory.pop();
+      saveState();
+
+      document.getElementById('examSummaryDetails').textContent =
+        `Siz ${list.length} ta savoldan ${correct} tasiga to‘g‘ri javob berdingiz (${pct}%). Taxminiy ekvivalent ball: ${estScale}.`;
+      document.getElementById('examSummaryCard').classList.remove('hidden');
+      renderQuiz();
+      showToast(`Imtihon yakunlandi: ${correct}/${list.length} to‘g‘ri`, '🏆');
+    }
+
+    function resetQuizSession() {
+      const list = getFilteredQuestions();
+      list.forEach(q => {
+        delete state.userAnswers[q.id];
+        delete state.flaggedQuestions[q.id];
+      });
+      state.currentQIndex = 0;
+      state.examSubmitted = false;
+      document.getElementById('examSummaryCard').classList.add('hidden');
+      timerSeconds = 20 * 60;
+      updateTimerUI();
+      saveState();
+      renderQuiz();
+      showToast('Test sessiyasi qayta boshlandi', '🔄');
+    }
+
+    function startTimerLoop() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerRunning && state.activeTab === 'practice' && timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+          if (timerSeconds === 0 && state.quizMode === 'exam' && !state.examSubmitted) {
+            finishExamMode();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+      const secs = (timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('quizTimerDisplay').textContent = `${mins}:${secs}`;
+    }
+
+    function toggleTimer() {
+      timerRunning = !timerRunning;
+      document.getElementById('timerToggleBtn').textContent = timerRunning ? 'Pauza' : 'Davom';
+    }
+
+    // ==================== 6. LUG‘AT VA GRAMMATIKA ====================
+    function setStudySubTab(sub) {
+      if (sub === 'grammar' && !state.isPro) {
+        openProModal('Grammatika qoidalari qo‘llanmasi PRO obunada ochiladi');
+        return;
+      }
+      const fView = document.getElementById('vocab-flashcards-view');
+      const gView = document.getElementById('vocab-grammar-view');
+      const fBtn = document.getElementById('subTabFlashBtn');
+      const gBtn = document.getElementById('subTabGramBtn');
+
+      if (sub === 'flashcards') {
+        fView.classList.remove('hidden');
+        gView.classList.add('hidden');
+        fBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        gBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+      } else {
+        gView.classList.remove('hidden');
+        fView.classList.add('hidden');
+        gBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        fBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+      }
+    }
+
+    function getFilteredVocab() {
+      if (state.vocabFilter === 'known') {
+        return VOCAB_DECK.filter(v => state.vocabStatus[v.id] === 'known');
+      }
+      if (state.vocabFilter === 'review') {
+        return VOCAB_DECK.filter(v => state.vocabStatus[v.id] === 'review' || !state.vocabStatus[v.id]);
+      }
+      return VOCAB_DECK;
+    }
+
+    function filterVocab(filter) {
+      state.vocabFilter = filter;
+      state.currentVocabIdx = 0;
+      document.querySelectorAll('.vfilter-btn').forEach(btn => {
+        if (btn.dataset.vfilter === filter) {
+          btn.classList.add('bg-indigo-600', 'text-white');
+          btn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white');
+          btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+        }
+      });
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const deck = getFilteredVocab();
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.remove('rotate-y-180');
+
+      const knownCount = Object.values(state.vocabStatus).filter(s => s === 'known').length;
+      document.getElementById('vocabKnownStat').textContent = `${knownCount} / ${VOCAB_DECK.length}`;
+
+      if (!deck.length) {
+        document.getElementById('fcBadge').textContent = 'Bo‘sh';
+        document.getElementById('fcWord').textContent = 'Ushbu toifada so‘z yo‘q';
+        document.getElementById('fcCounterText').textContent = '0 / 0';
+        return;
+      }
+
+      if (state.currentVocabIdx >= deck.length) state.currentVocabIdx = 0;
+      const item = deck[state.currentVocabIdx];
+      const locked = item.isPro && !state.isPro;
+
+      document.getElementById('fcBadge').textContent = item.pos;
+      const accBadge = document.getElementById('fcAccessBadge');
+      if (item.isPro) {
+        accBadge.textContent = state.isPro ? '👑 PRO' : '🔒 PRO';
+        accBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+      } else {
+        accBadge.textContent = 'BEPUL';
+        accBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+      }
+
+      document.getElementById('fcWord').textContent = locked ? `${item.word} 🔒` : item.word;
+      document.getElementById('fcPronunciation').textContent = item.pron || '';
+      document.getElementById('fcWordBack').textContent = item.word;
+      document.getElementById('fcUzbek').textContent = item.uz;
+      document.getElementById('fcEngDef').textContent = item.def;
+      document.getElementById('fcExample').textContent = item.ex;
+
+      const st = state.vocabStatus[item.id];
+      document.getElementById('fcStatusTag').textContent =
+        st === 'known' ? '✓ Bilaman' : (st === 'review' ? '↻ Takrorlash kerak' : 'Yangi');
+      document.getElementById('fcCounterText').textContent = `Karta: ${state.currentVocabIdx + 1} / ${deck.length}`;
+    }
+
+    function flipFlashcard() {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      const item = deck[state.currentVocabIdx];
+      if (item.isPro && !state.isPro) {
+        openProModal(`"${item.word}" kartasi va 5–16 so‘zlar PRO obunada ochiladi`);
+        return;
+      }
+      document.getElementById('flashcardInner').classList.toggle('rotate-y-180');
+    }
+
+    function nextFlashcard() {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      state.currentVocabIdx = (state.currentVocabIdx + 1) % deck.length;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      state.currentVocabIdx = (state.currentVocabIdx - 1 + deck.length) % deck.length;
+      renderFlashcard();
+    }
+
+    function markVocabStatus(status) {
+      const deck = getFilteredVocab();
+      if (!deck.length) return;
+      const item = deck[state.currentVocabIdx];
+      if (item.isPro && !state.isPro) {
+        openProModal('To‘liq lug‘at progressini saqlash PRO obunada mavjud');
+        return;
+      }
+      state.vocabStatus[item.id] = status;
+      saveState();
+      showToast(status === 'known' ? `"${item.word}" o‘zlashtirildi` : `"${item.word}" takrorlashga qo‘shildi`);
+      nextFlashcard();
+    }
+
+    // ==================== 7. TAYYORGARLIK REJASI VA STATISTIKA ====================
+    function renderPlanner() {
+      document.getElementById('targetScoreInput').value = state.targetScore;
+      const container = document.getElementById('plannerTasksList');
+      container.innerHTML = '';
+
+      let completed = 0;
+      state.plannerTasks.forEach((task, idx) => {
+        if (task.done) completed++;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60';
+
+        row.innerHTML = `
+          <label class="flex items-center gap-3 cursor-pointer flex-1">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePlannerTask(${idx})" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+            <span class="text-sm ${task.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200 font-medium'}">${task.text}</span>
+          </label>
+          <button onclick="deletePlannerTask(${idx})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1" title="O‘chirish">✕</button>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('plannerCompletionBadge').textContent = `${completed} / ${state.plannerTasks.length} bajarildi`;
+      renderScoreHistory();
+      refreshAllStats();
+    }
+
+    function renderScoreHistory() {
+      const box = document.getElementById('scoreHistoryList');
+      if (!state.scoreHistory.length) {
+        box.innerHTML = '<p class="text-slate-400 italic">Hali saqlangan ballar yo‘q</p>';
+        return;
+      }
+      box.innerHTML = state.scoreHistory.map(item => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+          <div>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">${item.label}</span>
+            <span class="text-[11px] text-slate-400 block">${item.date}</span>
+          </div>
+          <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${item.total}</span>
+        </div>
+      `).join('');
+    }
+
+    function togglePlannerTask(idx) {
+      state.plannerTasks[idx].done = !state.plannerTasks[idx].done;
+      saveState();
+      renderPlanner();
+    }
+
+    function addPlannerTask() {
+      if (!state.isPro) {
+        openProModal('Shaxsiy o‘quv rejasiga yangi vazifalar qo‘shish PRO obunada mavjud');
+        return;
+      }
+      const input = document.getElementById('newTaskInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.plannerTasks.push({ id: Date.now(), text: val, done: false });
+      input.value = '';
+      saveState();
+      renderPlanner();
+      showToast('Yangi vazifa rejaga qo‘shildi');
+    }
+
+    function deletePlannerTask(idx) {
+      state.plannerTasks.splice(idx, 1);
+      saveState();
+      renderPlanner();
+    }
+
+    function saveTargetScore() {
+      const val = parseInt(document.getElementById('targetScoreInput').value, 10);
+      if (isNaN(val) || val < 400 || val > 1600) {
+        showToast('Iltimos, 400 dan 1600 gacha ball kiriting', '⚠️');
+        return;
+      }
+      state.targetScore = val;
+      saveState();
+      showToast(`Maqsadli ball ${val} etib saqlandi`);
+    }
+
+    function refreshAllStats() {
+      let totalAns = 0, correctAns = 0;
+      let rwTotal = 0, rwCorrect = 0;
+      let mathTotal = 0, mathCorrect = 0;
+
+      QUESTIONS_BANK.forEach(q => {
+        const ans = state.userAnswers[q.id];
+        if (ans !== undefined) {
+          totalAns++;
+          const isOk = ans === q.correctIndex;
+          if (isOk) correctAns++;
+          if (q.section === 'rw') {
+            rwTotal++;
+            if (isOk) rwCorrect++;
+          } else {
+            mathTotal++;
+            if (isOk) mathCorrect++;
+          }
+        }
+      });
+
+      const accPct = totalAns ? Math.round((correctAns / totalAns) * 100) : 0;
+      const rwPct = rwTotal ? Math.round((rwCorrect / rwTotal) * 100) : 0;
+      const mathPct = mathTotal ? Math.round((mathCorrect / mathTotal) * 100) : 0;
+      const knownVocab = Object.values(state.vocabStatus).filter(s => s === 'known').length;
+      const vocabPct = Math.round((knownVocab / VOCAB_DECK.length) * 100);
+
+      document.getElementById('dashTargetBadge').textContent = `Maqsad: ${state.targetScore}+`;
+      document.getElementById('dashAccuracy').textContent = `${accPct}% (${correctAns}/${totalAns})`;
+      document.getElementById('dashAccuracyBar').style.width = `${accPct}%`;
+      document.getElementById('dashVocabCount').textContent = `${knownVocab} / ${VOCAB_DECK.length}`;
+      document.getElementById('dashVocabBar').style.width = `${vocabPct}%`;
+      document.getElementById('dashLastMockScore').textContent = state.scoreHistory.length
+        ? `${state.scoreHistory[0].total} ball (${state.scoreHistory[0].date})`
+        : 'Hali yo‘q';
+
+      document.getElementById('statTotalAnswered').textContent = `${totalAns} / ${QUESTIONS_BANK.length}`;
+      document.getElementById('statCorrectAnswered').textContent = correctAns;
+      document.getElementById('statRwAcc').textContent = `${rwPct}% (${rwCorrect}/${rwTotal})`;
+      document.getElementById('statMathAcc').textContent = `${mathPct}% (${mathCorrect}/${mathTotal})`;
+    }
+
+    function resetAllProgress() {
+      state.userAnswers = {};
+      state.flaggedQuestions = {};
+      state.vocabStatus = {};
+      state.scoreHistory = [];
+      state.plannerTasks = DEFAULT_PLANNER_TASKS.map(t => ({ ...t, done: false }));
+      saveState();
+      renderPlanner();
+      renderQuiz();
+      renderFlashcard();
+      showToast('Barcha statistika tozalandi', '🗑️');
+    }
+
+    // ==================== 8. FORMULA MODAL VA ILMIY KALKULYATOR ====================
+    function toggleFormulaModal() {
+      document.getElementById('formulaModal').classList.toggle('hidden');
+    }
+
+    function switchModalTab(tab) {
+      const fView = document.getElementById('modalFormulasView');
+      const cView = document.getElementById('modalCalcView');
+      const fBtn = document.getElementById('mTabFormulas');
+      const cBtn = document.getElementById('mTabCalc');
+
+      if (tab === 'formulas') {
+        fView.classList.remove('hidden');
+        cView.classList.add('hidden');
+        fBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        cBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+      } else {
+        cView.classList.remove('hidden');
+        fView.classList.add('hidden');
+        cBtn.classList.add('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+        fBtn.classList.remove('bg-white', 'dark:bg-slate-700', 'shadow-sm');
+      }
+    }
+
+    let calcExpr = '';
+    function calcAppend(val) {
+      calcExpr += val;
+      document.getElementById('calcInput').value = calcExpr;
+    }
+
+    function calcClear() {
+      calcExpr = '';
+      document.getElementById('calcInput').value = '0';
+      document.getElementById('calcHistory').textContent = '';
+    }
+
+    function calcSqrt() {
+      try {
+        if (calcExpr && !/^[0-9+\-*/().\s]+$/.test(calcExpr)) throw new Error('Invalid');
+        const cur = calcExpr ? Function('"use strict";return (' + calcExpr + ')')() : 0;
+        const res = Math.sqrt(cur);
+        document.getElementById('calcHistory').textContent = `√(${cur})`;
+        calcExpr = String(Number(res.toFixed(6)));
+        document.getElementById('calcInput').value = calcExpr;
+      } catch {
+        document.getElementById('calcInput').value = 'Xato';
+        calcExpr = '';
+      }
+    }
+
+    function calcEvaluate() {
+      try {
+        if (!calcExpr) return;
+        if (!/^[0-9+\-*/().\s]+$/.test(calcExpr)) throw new Error('Invalid');
+        const res = Function('"use strict";return (' + calcExpr + ')')();
+        document.getElementById('calcHistory').textContent = `${calcExpr} =`;
+        calcExpr = String(Number(res.toFixed(6)));
+        document.getElementById('calcInput').value = calcExpr;
+      } catch {
+        document.getElementById('calcInput').value = 'Xato';
+        calcExpr = '';
+      }
+    }
+
+    // ==================== ISHGA TUSHIRISH ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      updateSubscriptionUI();
+      updateScoreEstimator();
+      setQuizCategory('all');
+      switchTab('dashboard');
+      refreshAllStats();
+      startTimerLoop();
+    });
+  </script>
+</body>
+</html>

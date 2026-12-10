@@ -1,0 +1,18 @@
+{
+  "name": "SAT O‘quvlik PRO — Digital SAT Platformasi",
+  "short_name": "SAT O‘quvlik",
+  "description": "Digital SAT imtihoniga tayyorgarlik, amaliy testlar va akademik lug‘at platformasi",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#4F46E5",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='110' fill='%234F46E5'/><text x='50%25' y='56%25' font-size='220' font-family='Arial,sans-serif' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>SAT</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
